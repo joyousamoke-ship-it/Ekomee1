@@ -2,7 +2,10 @@ import Sidebar from "../components/dashboard/sidebar";
 import { redirect } from "next/navigation";
 import { createClient } from "../lib/supabase/server";
 import { getRole, homeFor } from "../lib/db/role";
+import { portalMetadata } from "../lib/metadata";
 import Header from "../components/dashboard/header";
+
+export const generateMetadata = () => portalMetadata("Dashboard");
 
 export default async function DashboardLayout({
   children,

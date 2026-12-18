@@ -10,7 +10,7 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex flex-col pt-20 min-h-screen text-slate-900 items-center bg-indigo-100 px-4">
+    <div className="flex flex-col pt-20 min-h-screen text-[#1E293B] items-center bg-[#F8FAFC] px-4">
       <h1 className="text-3xl lg:text-4xl font-bold">Login</h1>
       <LoginForm />
     </div>

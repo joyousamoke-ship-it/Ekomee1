@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/app/lib/supabase/server";
 
 export type Role = "school" | "teacher" | "student";
@@ -12,7 +13,8 @@ export const homeFor = (role: Role | null) => (role ? roleHome[role] : "/no-acce
 
 // The role is decided by which table holds the user, never by editable metadata.
 // RLS lets each person see only their own row, so this cannot be spoofed.
-export async function getRole() {
+// cache() means layouts, metadata and pages share one lookup per request.
+export const getRole = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -30,4 +32,26 @@ export async function getRole() {
 
   const role: Role | null = school.data ? "school" : teacher.data ? "teacher" : student.data ? "student" : null;
   return { user, role };
-}
+});
+
+// The signed-in user's own school name, or null if it cannot be found
+export const getSchoolName = cache(async () => {
+  try {
+    const { user, role } = await getRole();
+    if (!user || !role) return null;
+
+    const supabase = await createClient();
+    if (role === "school") {
+      const { data } = await supabase
+        .from("schools")
+        .select("school_name")
+        .eq("id", user.id)
+        .maybeSingle();
+      return (data?.school_name as string | undefined) ?? null;
+    }
+    const { data } = await supabase.rpc("my_school_name");
+    return (data as string | null) ?? null;
+  } catch {
+    return null;
+  }
+});

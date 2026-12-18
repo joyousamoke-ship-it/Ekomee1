@@ -7,7 +7,7 @@ import { createClient } from "@/app/lib/client";
 import { RegisterSchema, type RegisterType } from "@/app/lib/validations/register";
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none placeholder:text-gray-400 focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-200 aria-invalid:border-red-500";
+  "w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-[#1E293B] outline-none placeholder:text-gray-400 focus:border-[#0D9488] focus:ring-2 focus:ring-[#0D9488]/25 aria-invalid:border-red-500";
 
 const FIELDS = [
   { key: "name", type: "text", label: "School name" },
@@ -63,7 +63,7 @@ export function RegisterForm() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-white/40 bg-white p-6 shadow-sm">
+    <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
       <form noValidate onSubmit={handleRegister} className="space-y-4">
         {FIELDS.map(({ key, type, label }) => (
           <div key={key}>
@@ -88,7 +88,7 @@ export function RegisterForm() {
         <button
           type="submit"
           disabled={loading}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#4F46E5] py-3 font-medium text-white transition disabled:opacity-50"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0D9488] py-3 font-medium text-white transition hover:bg-[#134E4A] disabled:opacity-50"
         >
           {loading && (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -97,9 +97,9 @@ export function RegisterForm() {
         </button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-slate-500">
+      <p className="mt-5 text-center text-xs text-[#64748B]">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-indigo-700">
+        <Link href="/login" className="font-medium text-[#0D9488] hover:text-[#134E4A]">
           Login
         </Link>
       </p>
