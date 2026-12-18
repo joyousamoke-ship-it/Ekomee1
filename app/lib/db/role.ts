@@ -13,6 +13,7 @@ export const homeFor = (role: Role | null) => (role ? roleHome[role] : "/no-acce
 
 // The role is decided by which table holds the user, never by editable metadata.
 // RLS lets each person see only their own row, so this cannot be spoofed.
+// Deactivated students have no role, so they cannot use the student pages.
 // cache() means layouts, metadata and pages share one lookup per request.
 export const getRole = cache(async () => {
   const supabase = await createClient();
@@ -24,13 +25,19 @@ export const getRole = cache(async () => {
   const [school, teacher, student] = await Promise.all([
     supabase.from("schools").select("id").eq("id", user.id).maybeSingle(),
     supabase.from("teachers").select("id").eq("id", user.id).maybeSingle(),
-    supabase.from("students").select("id").eq("id", user.id).maybeSingle(),
+    supabase.from("students").select("id, status").eq("id", user.id).maybeSingle(),
   ]);
   if (school.error || teacher.error || student.error) {
     throw new Error("Could not check your account.");
   }
 
-  const role: Role | null = school.data ? "school" : teacher.data ? "teacher" : student.data ? "student" : null;
+  const role: Role | null = school.data
+    ? "school"
+    : teacher.data
+      ? "teacher"
+      : student.data?.status === "active"
+        ? "student"
+        : null;
   return { user, role };
 });
 

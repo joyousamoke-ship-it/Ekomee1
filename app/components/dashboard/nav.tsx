@@ -11,7 +11,7 @@ import { SchoolMark } from "./schoolmark";
 // Add an href when a page is built
 const menuItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { name: "Students", icon: GraduationCap },
+  { name: "Students", href: "/dashboard/students", icon: GraduationCap },
   { name: "Teachers", icon: Users },
   { name: "Classes", icon: BookOpen },
   { name: "Attendance", icon: ClipboardList },
@@ -22,6 +22,9 @@ const menuItems = [
 
 export function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  // Sub-pages such as a student profile keep their section highlighted
+  const isActive = (href: string) =>
+    href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <ul className="space-y-2">
@@ -31,9 +34,9 @@ export function NavList({ onNavigate }: { onNavigate?: () => void }) {
             <Link
               href={href}
               onClick={onNavigate}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={isActive(href) ? "page" : undefined}
               className={`flex items-center gap-3 rounded-2xl px-4 py-3 font-medium focus-visible:ring-2 focus-visible:ring-[var(--brand,#4338ca)] ${
-                pathname === href
+                isActive(href)
                   ? "bg-[var(--brand-soft,#eef2ff)] text-[var(--brand,#4338ca)]"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
