@@ -136,6 +136,7 @@ export function BrandingForm({
   }
 
   const busy = saving || preparing;
+  const optimised = picked ? `Optimised: ${size(picked.from)} \u2192 ${size(picked.blob.size)}` : "";
 
   return (
     <div className="space-y-6">
@@ -165,9 +166,7 @@ export function BrandingForm({
                 </button>
               )}
             </div>
-            {picked && (
-              <p className="text-xs text-slate-500">Optimised: {size(picked.from)} \u2192 {size(picked.blob.size)}</p>
-            )}
+            {picked && <p className="text-xs text-slate-500">{optimised}</p>}
             {removeLogo && <p className="text-xs text-slate-500">The logo will be removed when you save.</p>}
           </div>
         </div>
@@ -209,7 +208,7 @@ export function BrandingForm({
           {saving ? "Saving..." : mode === "setup" ? "Save and continue" : "Save branding"}
         </button>
         {mode === "setup" && (
-          <Link href="/setup-account" className="flex items-center justify-center rounded-xl border border-slate-300 px-6 py-3 font-medium text-slate-700 hover:bg-slate-50" aria-disabled={busy}>
+          <Link href="/setup-account" className="flex items-center justify-center rounded-xl border border-slate-300 px-6 py-3 font-medium text-slate-700 hover:bg-slate-50">
             Skip for now
           </Link>
         )}

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const inputClass =
-  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-indigo-700 focus:ring-2 focus:ring-indigo-200 user-invalid:border-red-500";
+  "mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-[var(--brand,#4338ca)] focus:ring-2 focus:ring-[var(--brand-soft,#c7d2fe)] user-invalid:border-red-500";
 
 // Gives every control the same label, spacing and darker border
 export function Field({
@@ -31,6 +31,11 @@ export function FormSection({ title, children }: { title: string; children: Reac
   );
 }
 
+// The school's colour for the submit button inside dialogs
 export function SubmitBar({ children }: { children: ReactNode }) {
-  return <div className="sticky bottom-0 -mx-1 bg-white px-1 pb-1 pt-3">{children}</div>;
+  return (
+    <div className="sticky bottom-0 -mx-1 bg-white px-1 pb-1 pt-3 [&_button]:bg-[var(--brand,#4338ca)] [&_button]:shadow-[0_8px_20px_var(--brand-shadow,rgba(67,56,202,0.28))] [&_button:hover]:bg-[var(--brand-dark,#3730a3)]">
+      {children}
+    </div>
+  );
 }

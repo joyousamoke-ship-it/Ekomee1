@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { NavList, SchoolCard } from "./nav";
 
-export default function Menubar({ schoolName, schoolCode }: { schoolName: string; schoolCode: string }) {
+export default function Menubar({
+  schoolName,
+  schoolCode,
+  logoUrl,
+}: {
+  schoolName: string;
+  schoolCode: string;
+  logoUrl?: string | null;
+}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -57,7 +65,7 @@ export default function Menubar({ schoolName, schoolCode }: { schoolName: string
           <NavList onNavigate={() => setOpen(false)} />
         </nav>
 
-        <SchoolCard schoolName={schoolName} schoolCode={schoolCode} />
+        <SchoolCard schoolName={schoolName} schoolCode={schoolCode} logoUrl={logoUrl} />
       </aside>
     </div>
   );

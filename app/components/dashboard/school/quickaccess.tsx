@@ -27,7 +27,7 @@ export function QuickAccess({ schoolId }: { schoolId: string }) {
       <div className="mt-4 flex flex-col gap-3 sm:mt-6">
         <Dialog open={openDialog === "student"} onOpenChange={toggle("student")}>
           <DialogTrigger asChild>
-            <button type="button" className="rounded-2xl bg-indigo-700 px-4 py-3 font-medium text-white transition hover:bg-indigo-800">
+            <button type="button" className="rounded-2xl bg-[var(--brand,#4338ca)] px-4 py-3 font-medium text-white shadow-[0_8px_20px_var(--brand-shadow,rgba(67,56,202,0.28))] transition hover:bg-[var(--brand-dark,#3730a3)]">
               Add Student
             </button>
           </DialogTrigger>

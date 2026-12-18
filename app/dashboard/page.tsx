@@ -35,8 +35,8 @@ export default async function DashboardPage() {
       <section className="grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">
         {stats.map(({ title, value, icon: Icon }) => (
           <div key={title} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 sm:h-12 sm:w-12">
-              <Icon size={20} className="text-indigo-700" aria-hidden />
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--brand-soft,#eef2ff)] sm:h-12 sm:w-12">
+              <Icon size={20} className="text-[var(--brand,#4338ca)]" aria-hidden />
             </div>
             <h3 className="mt-3 text-sm text-slate-500 sm:mt-5">{title}</h3>
             {typeof value === "number" ? (

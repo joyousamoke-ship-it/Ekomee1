@@ -23,7 +23,7 @@ export function Chips({ items, empty }: { items: string[]; empty: string }) {
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((item) => (
-        <span key={item} className="rounded-full bg-indigo-50 px-3 py-1 text-sm text-indigo-700">
+        <span key={item} className="rounded-full bg-[var(--brand-soft,#eef2ff)] px-3 py-1 text-sm text-[var(--brand,#4338ca)]">
           {item}
         </span>
       ))}
