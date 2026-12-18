@@ -1,6 +1,14 @@
 import { NavList, SchoolCard } from "./nav";
 
-export default function Sidebar({ schoolName, schoolCode }: { schoolName: string; schoolCode: string }) {
+export default function Sidebar({
+  schoolName,
+  schoolCode,
+  logoUrl,
+}: {
+  schoolName: string;
+  schoolCode: string;
+  logoUrl?: string | null;
+}) {
   return (
     <aside className="hidden lg:flex sticky top-0 z-30 h-screen w-72 flex-col border-r border-slate-200 bg-white">
       <div className="flex items-center gap-4 px-6 pt-8 pb-6">
@@ -17,7 +25,7 @@ export default function Sidebar({ schoolName, schoolCode }: { schoolName: string
         <NavList />
       </nav>
 
-      <SchoolCard schoolName={schoolName} schoolCode={schoolCode} />
+      <SchoolCard schoolName={schoolName} schoolCode={schoolCode} logoUrl={logoUrl} />
     </aside>
   );
 }

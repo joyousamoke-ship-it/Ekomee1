@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
-import { LayoutDashboard, GraduationCap, Users, BookOpen, ClipboardList, Calendar, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, GraduationCap, Users, BookOpen, ClipboardList, Calendar, Palette, Settings, LogOut } from "lucide-react";
 import { createClient } from "@/app/lib/client";
+import { SchoolMark } from "./schoolmark";
 
 // Add an href when a page is built
 const menuItems = [
@@ -15,6 +16,7 @@ const menuItems = [
   { name: "Classes", icon: BookOpen },
   { name: "Attendance", icon: ClipboardList },
   { name: "Calendar", icon: Calendar },
+  { name: "Branding", href: "/dashboard/branding", icon: Palette },
   { name: "Settings", icon: Settings },
 ];
 
@@ -30,8 +32,10 @@ export function NavList({ onNavigate }: { onNavigate?: () => void }) {
               href={href}
               onClick={onNavigate}
               aria-current={pathname === href ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-2xl px-4 py-3 font-medium focus-visible:ring-2 focus-visible:ring-indigo-500 ${
-                pathname === href ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className={`flex items-center gap-3 rounded-2xl px-4 py-3 font-medium focus-visible:ring-2 focus-visible:ring-[var(--brand,#4338ca)] ${
+                pathname === href
+                  ? "bg-[var(--brand-soft,#eef2ff)] text-[var(--brand,#4338ca)]"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
               <Icon size={18} aria-hidden />
@@ -50,7 +54,15 @@ export function NavList({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function SchoolCard({ schoolName, schoolCode }: { schoolName: string; schoolCode: string }) {
+export function SchoolCard({
+  schoolName,
+  schoolCode,
+  logoUrl,
+}: {
+  schoolName: string;
+  schoolCode: string;
+  logoUrl?: string | null;
+}) {
   const [pending, setPending] = useState(false);
 
   async function handleLogout() {
@@ -69,9 +81,7 @@ export function SchoolCard({ schoolName, schoolCode }: { schoolName: string; sch
     <div className="border-t border-slate-200 p-4">
       <div className="rounded-3xl bg-slate-50 p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-lg font-bold text-indigo-600">
-            {schoolName.charAt(0).toUpperCase()}
-          </div>
+          <SchoolMark name={schoolName} logo={logoUrl} size={48} />
           <div className="min-w-0">
             <h3 className="truncate text-sm font-semibold text-slate-900">{schoolName}</h3>
             <p className="text-xs text-slate-500">School Code: {schoolCode}</p>

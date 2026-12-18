@@ -7,22 +7,22 @@ const links = [
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-[#F8FAFC]/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-10">
+    <header className="sticky top-0 z-50 border-b border-[#E2E8F0] bg-[#F8FAFC]/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-10">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3">
-        <Link href="/" className="text-2xl font-bold tracking-tight text-indigo-900">
+        <Link href="/" className="text-2xl font-bold tracking-tight text-[#134E4A]">
           Eduvora
         </Link>
 
         <nav aria-label="Main" className="flex items-center gap-3 sm:gap-6">
           {links.map((link) => (
-            <a key={link.href} href={link.href} className="hidden text-sm font-medium text-slate-600 hover:text-[#4F46E5] sm:block">
+            <a key={link.href} href={link.href} className="hidden text-sm font-medium text-[#64748B] hover:text-[#0D9488] sm:block">
               {link.label}
             </a>
           ))}
-          <a href="/login" className="text-sm font-medium text-slate-600 sm:hidden">
+          <a href="/login" className="text-sm font-medium text-[#64748B] sm:hidden">
             Login
           </a>
-          <Link href="/register" className="rounded-xl bg-indigo-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4338CA] active:scale-95">
+          <Link href="/register" className="rounded-xl bg-[#0D9488] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#134E4A] active:scale-95">
             Get Started
           </Link>
         </nav>
