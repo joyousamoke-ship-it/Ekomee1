@@ -34,8 +34,10 @@ export const getRole = cache(async () => {
   return { user, role };
 });
 
-// The signed-in user's own school name, or null if it cannot be found
-export const getSchoolName = cache(async () => {
+type Brand = { school_name: string; brand_color: string; logo_path: string | null };
+
+// The signed-in user's own school name, colour and logo, or null if unavailable
+export const getBrand = cache(async (): Promise<Brand | null> => {
   try {
     const { user, role } = await getRole();
     if (!user || !role) return null;
@@ -44,14 +46,16 @@ export const getSchoolName = cache(async () => {
     if (role === "school") {
       const { data } = await supabase
         .from("schools")
-        .select("school_name")
+        .select("school_name, brand_color, logo_path")
         .eq("id", user.id)
         .maybeSingle();
-      return (data?.school_name as string | undefined) ?? null;
+      return (data as Brand | null) ?? null;
     }
-    const { data } = await supabase.rpc("my_school_name");
-    return (data as string | null) ?? null;
+    const { data } = await supabase.rpc("my_school_brand");
+    return ((data as Brand[] | null)?.[0] as Brand | undefined) ?? null;
   } catch {
     return null;
   }
 });
+
+export const getSchoolName = async () => (await getBrand())?.school_name ?? null;
