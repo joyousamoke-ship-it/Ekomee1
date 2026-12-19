@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { toast } from "sonner";
-import { LayoutDashboard, GraduationCap, Users, BookOpen, ClipboardList, Calendar, Palette, Settings, LogOut } from "lucide-react";
+import { LayoutDashboard, GraduationCap, Users, Library, BookOpen, ClipboardList, Calendar, Palette, Settings, LogOut } from "lucide-react";
 import { createClient } from "@/app/lib/client";
 import { SchoolMark } from "./schoolmark";
 
@@ -13,6 +13,7 @@ const menuItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Students", href: "/dashboard/students", icon: GraduationCap },
   { name: "Teachers", href: "/dashboard/teachers", icon: Users },
+  { name: "Subjects", href: "/dashboard/subjects", icon: Library },
   { name: "Classes", icon: BookOpen },
   { name: "Attendance", icon: ClipboardList },
   { name: "Calendar", icon: Calendar },
