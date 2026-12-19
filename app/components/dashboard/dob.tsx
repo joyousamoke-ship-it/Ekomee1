@@ -16,9 +16,11 @@ import {
 export function DOBPicker({
   value,
   onChange,
+  placeholder = "Pick date of birth",
 }: {
   value?: Date;
   onChange: (date?: Date) => void;
+  placeholder?: string;
 }) {
   return (
     <Popover>
@@ -31,7 +33,7 @@ export function DOBPicker({
           )}
         >
           <CalendarIcon className="mr-2 h-4 w-4" />
-          {value ? format(value, "PPP") : "Pick date of birth"}
+          {value ? format(value, "PPP") : placeholder}
         </Button>
       </PopoverTrigger>
 
