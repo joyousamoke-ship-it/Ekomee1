@@ -2,15 +2,20 @@
 
 import { supabaseAdmin } from "@/app/lib/supabase/admin";
 import { createClient } from "@/app/lib/supabase/server";
-
-type Assignment = { className: string; subjects: string[] };
+import { passwordProblem } from "@/app/lib/passwords";
+import { resolveAssignments, validateTeacherFields, type Assignment } from "@/app/lib/teachers";
 
 type CreateTeacherParams = {
   fullName: string;
-  assignments: Assignment[];
-  dob?: string;
   email: string;
   password: string;
+  phone: string;
+  gender: string;
+  employmentDate: string;
+  dob?: string;
+  address?: string;
+  qualification?: string;
+  assignments: Assignment[];
 };
 
 const fail = (error: string) => ({ success: false as const, error });
@@ -24,64 +29,25 @@ export async function createTeacher(params: CreateTeacherParams) {
     if (!user) return fail("Please log in again.");
 
     // The school comes from the session, never from the browser
-    const { data: school } = await supabase
-      .from("schools")
-      .select("id")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: school } = await supabase.from("schools").select("id").eq("id", user.id).maybeSingle();
     if (!school) return fail("You are not allowed to add teachers.");
 
-    const fullName = String(params.fullName ?? "").trim();
+    const fields = validateTeacherFields(params);
+    if (!fields.ok) return fail(fields.error);
     const email = String(params.email ?? "").trim();
-    const password = String(params.password ?? "");
-    const assignments = Array.isArray(params.assignments) ? params.assignments : [];
-    if (!fullName || !email || assignments.length === 0) {
-      return fail("Name, email and at least one class are required.");
-    }
-    if (password.length < 8) return fail("Password must be at least 8 characters.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter a valid email address.");
+    const problem = passwordProblem(String(params.password ?? ""));
+    if (problem) return fail(problem);
 
-    // Every class and subject must belong to this school
-    const { data: schoolClasses, error: classError } = await supabase
-      .from("classes")
-      .select("id, class_name, class_subjects(subjects(subject_name))")
-      .eq("school_id", school.id);
-    if (classError) return fail("Could not check the classes. Please try again.");
+    const resolved = await resolveAssignments(supabase, school.id, params.assignments);
+    if (!resolved.ok) return fail(resolved.error);
 
-    const byName = new Map(
-      (schoolClasses as any[]).map((c) => [
-        c.class_name as string,
-        {
-          id: c.id as string,
-          subjects: new Set<string>(
-            c.class_subjects.map((row: any) => row.subjects?.subject_name).filter(Boolean)
-          ),
-        },
-      ])
-    );
-
-    const rows: { class_id: string; subjects: string[] }[] = [];
-    const seen = new Set<string>();
-    for (const item of assignments) {
-      const schoolClass = byName.get(item.className);
-      if (!schoolClass) return fail("Please choose classes from your school.");
-      if (seen.has(schoolClass.id)) return fail("A class can only be added once.");
-      seen.add(schoolClass.id);
-
-      const subjects = Array.isArray(item.subjects) ? item.subjects : [];
-      if (subjects.length === 0) return fail(`Choose a subject for ${item.className}.`);
-      if (!subjects.every((name) => schoolClass.subjects.has(name))) {
-        return fail(`Please choose subjects taught in ${item.className}.`);
-      }
-      rows.push({ class_id: schoolClass.id, subjects });
-    }
-
-    const { data: authData, error: authError } =
-      await supabaseAdmin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: { full_name: fullName, role: "teacher" },
-      });
+    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      password: params.password,
+      email_confirm: true,
+      user_metadata: { full_name: fields.value.full_name, role: "teacher" },
+    });
     if (authError || !authData.user) {
       console.error("Create teacher login failed", authError);
       return fail(
@@ -92,39 +58,36 @@ export async function createTeacher(params: CreateTeacherParams) {
     }
     const teacherId = authData.user.id;
 
+    // The administrator chose this password, so the teacher must replace it at first login
     const { error: insertError } = await supabaseAdmin.from("teachers").insert({
       id: teacherId,
       school_id: school.id,
-      full_name: fullName,
       email,
-      dob: params.dob || null,
+      must_change_password: true,
+      ...fields.value,
     });
 
-    const { error: assignError } = insertError
-      ? { error: insertError }
-      : await supabaseAdmin.from("teacher_classes").insert(
-          rows.map((row) => ({ ...row, teacher_id: teacherId, school_id: school.id }))
-        );
+    const { error: assignError } =
+      insertError || resolved.rows.length === 0
+        ? { error: insertError }
+        : await supabaseAdmin
+            .from("teacher_classes")
+            .insert(resolved.rows.map((row) => ({ ...row, teacher_id: teacherId, school_id: school.id })));
 
     if (insertError || assignError) {
       console.error("Save teacher failed", insertError ?? assignError);
-      // Undo everything created so far
       await supabaseAdmin.from("teachers").delete().eq("id", teacherId);
       const { error: cleanupError } = await supabaseAdmin.auth.admin.deleteUser(teacherId);
       if (cleanupError) console.error("Cleanup failed", cleanupError);
       return fail("Could not save the teacher. Please try again.");
     }
 
-    // Keep the dashboard count in step with the real rows
     const { count } = await supabaseAdmin
       .from("teachers")
       .select("id", { count: "exact", head: true })
       .eq("school_id", school.id);
     if (count !== null) {
-      const { error } = await supabaseAdmin
-        .from("schools")
-        .update({ teacher_counter: count })
-        .eq("id", school.id);
+      const { error } = await supabaseAdmin.from("schools").update({ teacher_counter: count }).eq("id", school.id);
       if (error) console.error("Teacher count update failed", error);
     }
 
