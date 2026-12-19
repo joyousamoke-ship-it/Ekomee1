@@ -31,7 +31,7 @@ export default async function StudentPage() {
     <PortalShell schoolName={school.data ?? "Your school"} userName={student.full_name}>
       <div>
         <h1 className="text-2xl font-bold">Welcome, {student.full_name}</h1>
-        <p className="mt-1 text-slate-500">Student ID: {student.student_id}</p>
+        <p className="mt-1 text-slate-500">Admission number: {student.student_id}</p>
       </div>
 
       <Card title={`Your class: ${student.class_name}`}>
