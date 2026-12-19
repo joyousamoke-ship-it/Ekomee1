@@ -18,8 +18,11 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const school = await getSchool();
   if (!school) redirect("/no-access");
 
-  // Everything from the address bar is cleaned before use
-  const q = (sp.q ?? "").replace(/[^\p{L}\p{N} '.\-]/gu, "").trim().slice(0, 60);
+  // Everything from the address bar is cleaned before use (letters incl. accents, digits, space, ' . -)
+  const q = (sp.q ?? "")
+    .replace(/[^A-Za-z0-9\u00C0-\u024F\u1E00-\u1EFF '.\-]/g, "")
+    .trim()
+    .slice(0, 60);
   const gender = sp.gender === "male" || sp.gender === "female" ? sp.gender : "";
   const status = sp.status === "active" || sp.status === "inactive" ? sp.status : "";
   const className = (sp.class ?? "").slice(0, 80);
@@ -50,15 +53,19 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
     list,
   ]);
 
-  // A page number beyond the results (for example after filtering) goes back to page 1
-  if (rows.error?.code === "PGRST103" && page > 1) {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (className) params.set("class", className);
-    if (gender) params.set("gender", gender);
-    if (status) params.set("status", status);
-    redirect(`/dashboard/students${params.toString() ? `?${params}` : ""}`);
-  }
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (className) params.set("class", className);
+  if (gender) params.set("gender", gender);
+  if (status) params.set("status", status);
+  const href = (target: number) => {
+    const next = new URLSearchParams(params);
+    if (target > 1) next.set("page", String(target));
+    return `/dashboard/students${next.toString() ? `?${next}` : ""}`;
+  };
+
+  // A page number beyond the results goes back to page 1
+  if (rows.error?.code === "PGRST103" && page > 1) redirect(href(1));
   if (total.error || male.error || female.error || recent.error || classRows.error || rows.error) {
     throw new Error("Could not load students.");
   }
@@ -69,16 +76,6 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const classes = (classRows.data ?? [])
     .map((c) => c.class_name as string)
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
-  const href = (target: number) => {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (className) params.set("class", className);
-    if (gender) params.set("gender", gender);
-    if (status) params.set("status", status);
-    if (target > 1) params.set("page", String(target));
-    return `/dashboard/students${params.toString() ? `?${params}` : ""}`;
-  };
 
   const cards = [
     { title: "Total students", value: total.count ?? 0, icon: Users },
@@ -183,7 +180,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
                         <StatusBadge status={s.status} />
                       </div>
                       <p className="mt-3 text-sm text-slate-500">
-                        {s.class_name} \u00b7 {cap(s.gender)} \u00b7 {fmtDate(s.created_at)}
+                        {`${s.class_name} \u00b7 ${cap(s.gender)} \u00b7 ${fmtDate(s.created_at)}`}
                       </p>
                     </Link>
                   </li>
@@ -192,7 +189,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
 
               <nav aria-label="Pagination" className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row">
                 <p className="text-sm text-slate-500">
-                  Showing {from + 1}\u2013{from + students.length} of {matches}
+                  {`Showing ${from + 1}\u2013${from + students.length} of ${matches}`}
                 </p>
                 <div className="flex items-center gap-2">
                   {page > 1 ? (
