@@ -1,26 +1,22 @@
-import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
-import { getRole, homeFor } from "@/app/lib/db/role";
+import { requirePortal } from "@/app/lib/db/role";
 import { formatDate } from "@/app/lib/format";
-import { PortalShell } from "@/app/components/portal/shell";
+import { StudentFrame } from "@/app/components/portal/frames";
 import { Card, Chips, Detail } from "@/app/components/portal/ui";
 
 export default async function StudentPage() {
-  const { user, role } = await getRole();
-  if (!user) redirect("/login");
-  if (role !== "student") redirect(homeFor(role));
+  const { user } = await requirePortal("student");
 
   const supabase = await createClient();
-  const [profile, school, subjects] = await Promise.all([
+  const [profile, subjects] = await Promise.all([
     supabase
       .from("students")
       .select("full_name, student_id, class_name, email, gender, dob, parent_name, parent_number, address")
       .eq("id", user.id)
       .single(),
-    supabase.rpc("my_school_name"),
     supabase.rpc("my_class_subjects"),
   ]);
-  if (profile.error || school.error || subjects.error) {
+  if (profile.error || subjects.error) {
     throw new Error("Could not load your page.");
   }
 
@@ -28,7 +24,7 @@ export default async function StudentPage() {
   const subjectNames = ((subjects.data ?? []) as { subject_name: string }[]).map((s) => s.subject_name);
 
   return (
-    <PortalShell schoolName={school.data ?? "Your school"} userName={student.full_name}>
+    <StudentFrame>
       <div>
         <h1 className="text-2xl font-bold">Welcome, {student.full_name}</h1>
         <p className="mt-1 text-slate-500">Admission number: {student.student_id}</p>
@@ -55,6 +51,6 @@ export default async function StudentPage() {
           </div>
         </dl>
       </Card>
-    </PortalShell>
+    </StudentFrame>
   );
 }

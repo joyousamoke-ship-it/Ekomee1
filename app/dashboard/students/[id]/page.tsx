@@ -7,6 +7,7 @@ import { formatDate } from "@/app/lib/format";
 import { Card, Detail } from "@/app/components/portal/ui";
 import { Avatar, StatusBadge, cap, fmtDate } from "@/app/components/dashboard/student/student-ui";
 import { StudentActions } from "@/app/components/dashboard/student/student-actions";
+import { ResetPasswordButton } from "@/app/components/dashboard/reset-password-dialog";
 
 export const metadata = { title: "Student profile" };
 
@@ -44,7 +45,7 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
         <ArrowLeft size={16} aria-hidden /> All students
       </Link>
 
-      <section className="flex flex-col gap-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="space-y-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="flex items-center gap-4">
           <Avatar name={s.full_name} size={64} />
           <div className="min-w-0">
@@ -55,20 +56,23 @@ export default async function StudentProfilePage({ params }: { params: Promise<{
             </div>
           </div>
         </div>
-        <StudentActions
-          classes={classes}
-          student={{
-            id: s.id,
-            fullName: s.full_name ?? "",
-            dob: s.dob ?? "",
-            gender: s.gender ?? "",
-            address: s.address ?? "",
-            parentName: s.parent_name ?? "",
-            parentNumber: s.parent_number ?? "",
-            className: s.class_name ?? "",
-            status: s.status,
-          }}
-        />
+        <div className="flex flex-wrap gap-2">
+          <StudentActions
+            classes={classes}
+            student={{
+              id: s.id,
+              fullName: s.full_name ?? "",
+              dob: s.dob ?? "",
+              gender: s.gender ?? "",
+              address: s.address ?? "",
+              parentName: s.parent_name ?? "",
+              parentNumber: s.parent_number ?? "",
+              className: s.class_name ?? "",
+              status: s.status,
+            }}
+          />
+          <ResetPasswordButton kind="student" id={s.id} name={s.full_name || "this student"} />
+        </div>
       </section>
 
       {s.status === "inactive" && (

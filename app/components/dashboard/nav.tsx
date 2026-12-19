@@ -12,7 +12,7 @@ import { SchoolMark } from "./schoolmark";
 const menuItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Students", href: "/dashboard/students", icon: GraduationCap },
-  { name: "Teachers", icon: Users },
+  { name: "Teachers", href: "/dashboard/teachers", icon: Users },
   { name: "Classes", icon: BookOpen },
   { name: "Attendance", icon: ClipboardList },
   { name: "Calendar", icon: Calendar },
