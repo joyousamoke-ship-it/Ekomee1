@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { redirect } from "next/navigation";
 import { createClient } from "@/app/lib/supabase/server";
 
 export type Role = "school" | "teacher" | "student";
@@ -13,19 +14,19 @@ export const homeFor = (role: Role | null) => (role ? roleHome[role] : "/no-acce
 
 // The role is decided by which table holds the user, never by editable metadata.
 // RLS lets each person see only their own row, so this cannot be spoofed.
-// Deactivated students have no role, so they cannot use the student pages.
+// Deactivated teachers and students have no role, so they cannot use the portals.
 // cache() means layouts, metadata and pages share one lookup per request.
 export const getRole = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { user: null, role: null as Role | null };
+  if (!user) return { user: null, role: null as Role | null, mustChange: false };
 
   const [school, teacher, student] = await Promise.all([
     supabase.from("schools").select("id").eq("id", user.id).maybeSingle(),
-    supabase.from("teachers").select("id").eq("id", user.id).maybeSingle(),
-    supabase.from("students").select("id, status").eq("id", user.id).maybeSingle(),
+    supabase.from("teachers").select("id, status, must_change_password").eq("id", user.id).maybeSingle(),
+    supabase.from("students").select("id, status, must_change_password").eq("id", user.id).maybeSingle(),
   ]);
   if (school.error || teacher.error || student.error) {
     throw new Error("Could not check your account.");
@@ -33,13 +34,29 @@ export const getRole = cache(async () => {
 
   const role: Role | null = school.data
     ? "school"
-    : teacher.data
+    : teacher.data?.status === "active"
       ? "teacher"
       : student.data?.status === "active"
         ? "student"
         : null;
-  return { user, role };
+  const mustChange =
+    role === "teacher"
+      ? !!teacher.data?.must_change_password
+      : role === "student"
+        ? !!student.data?.must_change_password
+        : false;
+  return { user, role, mustChange };
 });
+
+// Guards a teacher or student page. A person with a temporary password is sent to
+// Settings until they choose their own.
+export async function requirePortal(expected: "teacher" | "student", options?: { allowForced?: boolean }) {
+  const { user, role, mustChange } = await getRole();
+  if (!user) redirect("/login");
+  if (role !== expected) redirect(homeFor(role));
+  if (mustChange && !options?.allowForced) redirect(`/${expected}/settings?required=1`);
+  return { user, mustChange };
+}
 
 type Brand = { school_name: string; brand_color: string; logo_path: string | null };
 
