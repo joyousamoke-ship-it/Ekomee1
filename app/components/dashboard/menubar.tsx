@@ -40,23 +40,13 @@ export default function Menubar({
 
       {open && <div className="fixed inset-0 z-40 bg-black/50" onClick={() => setOpen(false)} />}
 
-      {/* invisible keeps the closed drawer out of keyboard navigation */}
       <aside
         className={`fixed left-0 top-0 z-50 flex h-dvh w-72 flex-col border-r border-slate-200 bg-white transition-all duration-300 ${
           open ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between px-6 pt-8 pb-6">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand)] text-lg font-bold text-white">
-              E
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">Eduvora</h1>
-              <p className="text-xs text-slate-500">School Management</p>
-            </div>
-          </div>
-          <button type="button" aria-label="Close menu" onClick={() => setOpen(false)}>
+        <div className="flex justify-end px-5 pt-5 pb-3">
+          <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
             <X size={22} />
           </button>
         </div>
@@ -66,6 +56,10 @@ export default function Menubar({
         </nav>
 
         <SchoolCard schoolName={schoolName} schoolCode={schoolCode} logoUrl={logoUrl} />
+
+        <div className="border-t border-slate-100 px-6 py-4 text-center text-xs text-slate-400">
+          powered by <span className="font-semibold text-slate-500">Ekomee</span>
+        </div>
       </aside>
     </div>
   );
