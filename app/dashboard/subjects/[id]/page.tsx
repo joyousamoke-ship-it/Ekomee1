@@ -54,12 +54,12 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <Link href="/dashboard/subjects" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900">
         <ArrowLeft size={16} aria-hidden /> All subjects
       </Link>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:rounded-3xl sm:p-6">
+      <section className="flex flex-col gap-3 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:rounded-3xl sm:p-6">
         <div>
           <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">{name}</h1>
           <p className="mt-1 text-sm text-slate-500">{`Offered in ${rows.length} ${rows.length === 1 ? "class" : "classes"}`}</p>
