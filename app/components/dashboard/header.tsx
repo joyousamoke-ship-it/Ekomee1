@@ -1,6 +1,5 @@
 "use client";
 
-import { Search } from "lucide-react";
 import Menubar from "./menubar";
 import { SchoolMark } from "./schoolmark";
 
@@ -19,17 +18,7 @@ export default function Header({ schoolName, schoolCode, logoUrl }: SchoolProps)
         <h2 className="truncate font-bold text-black lg:text-2xl">{schoolName}</h2>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="hidden md:flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <Search size={18} className="text-slate-400" />
-          <input
-            type="text"
-            aria-label="Search"
-            placeholder="Search..."
-            className="w-52 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
-          />
-        </div>
-      </div>
+
     </header>
   );
 }
