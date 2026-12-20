@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap, Users, BookOpen, ClipboardCheck, ArrowUpRight, Sparkles } from "lucide-react";
+import { GraduationCap, Users, BookOpen, ClipboardCheck, ArrowUpRight, Calendar } from "lucide-react";
 import { redirect } from "next/navigation";
 import { QuickAccess } from "../components/dashboard/school/quickaccess";
 import Greeting from "../components/dashboard/greeting";
@@ -68,15 +68,15 @@ export default async function DashboardPage() {
         <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">School activity</h2>
-              <p className="mt-1 text-sm text-slate-500">A snapshot of what is happening across your school.</p>
+              <h2 className="text-base font-bold text-slate-900 sm:text-lg">Upcoming events</h2>
+              <p className="mt-1 text-sm text-slate-500">Important dates and activities on your school calendar.</p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-500">OVERVIEW</span>
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-500">CALENDAR</span>
           </div>
           <div className="flex min-h-44 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-5 py-8 text-center">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200"><ClipboardCheck size={20} /></div>
-            <p className="mt-3 text-sm font-semibold text-slate-700">Your activity will appear here</p>
-            <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">As you manage students, teachers and classes, useful updates will be collected in this space.</p>
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200"><Calendar size={20} /></div>
+            <p className="mt-3 text-sm font-semibold text-slate-700">No upcoming events</p>
+            <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">School events, examination dates, meetings and holidays will appear here when added to your calendar.</p>
           </div>
         </div>
         <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
