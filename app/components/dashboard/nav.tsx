@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { LayoutDashboard, GraduationCap, Users, Library, BookOpen, ClipboardList, Calendar, Palette, Settings, LogOut } from "lucide-react";
 import { createClient } from "@/app/lib/client";
-import { SchoolMark } from "./schoolmark";
 
 // Add an href when a page is built
 const menuItems = [
@@ -23,7 +22,6 @@ const menuItems = [
 
 export function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  // Sub-pages such as a student profile keep their section highlighted
   const isActive = (href: string) =>
     href === "/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -61,7 +59,6 @@ export function NavList({ onNavigate }: { onNavigate?: () => void }) {
 export function SchoolCard({
   schoolName,
   schoolCode,
-  logoUrl,
 }: {
   schoolName: string;
   schoolCode: string;
@@ -84,12 +81,9 @@ export function SchoolCard({
   return (
     <div className="border-t border-slate-200 p-4">
       <div className="rounded-2xl bg-slate-50/80 p-4">
-        <div className="flex items-center gap-3">
-          <SchoolMark name={schoolName} logo={logoUrl} size={48} />
-          <div className="min-w-0">
-            <h3 className="truncate text-sm font-semibold text-slate-900">{schoolName}</h3>
-            <p className="text-xs text-slate-500">School Code: {schoolCode}</p>
-          </div>
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-semibold text-slate-900">{schoolName}</h3>
+          <p className="text-xs text-slate-500">School Code: {schoolCode}</p>
         </div>
         <button
           type="button"
