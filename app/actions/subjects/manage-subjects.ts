@@ -44,21 +44,19 @@ async function blockedRemoval(ctx: Ctx, removals: { classId: string; subjectId: 
   const className = new Map((classes.data ?? []).map((c) => [c.id as string, c.class_name as string]));
 
   for (const removal of removals) {
-    const name = subjectName.get(removal.subjectId);
-    if (!name) continue;
     const { data, error } = await ctx.supabase
-      .from("teacher_classes")
+      .from("teacher_assignments")
       .select("teachers(full_name)")
       .eq("school_id", ctx.schoolId)
       .eq("class_id", removal.classId)
-      .contains("subjects", [name]);
+      .eq("subject_id", removal.subjectId);
     if (error) return "Could not check the current assignments. Please try again.";
     if (data && data.length > 0) {
       const names = (data as any[])
         .map((row) => (Array.isArray(row.teachers) ? row.teachers[0]?.full_name : row.teachers?.full_name))
         .filter(Boolean)
         .join(", ");
-      return `${name} is taught in ${className.get(removal.classId) ?? "that class"} by ${names || "a teacher"}. Remove that teacher assignment first.`;
+      return `${subjectName.get(removal.subjectId) ?? "That subject"} is taught in ${className.get(removal.classId) ?? "that class"} by ${names || "a teacher"}. Remove that teacher assignment first.`;
     }
   }
   return null;
@@ -89,6 +87,7 @@ export async function createSubject(input: { name: string }) {
   }
 }
 
+// Teachers are linked by ID, so a rename needs nothing else to change
 export async function renameSubject(input: { id: string; name: string }) {
   try {
     const ctx = await requireSchool();
@@ -97,7 +96,6 @@ export async function renameSubject(input: { id: string; name: string }) {
     const name = cleanName(input.name, 2, 60);
     if (!name) return fail("Enter a subject name of 2 to 60 characters.");
 
-    // A database rule carries the new name over to teachers' assignments
     const { data, error } = await ctx.supabase
       .from("subjects")
       .update({ subject_name: name })
@@ -135,11 +133,7 @@ export async function deleteSubject(input: { id: string }) {
 
     const [links, teachers] = await Promise.all([
       ctx.supabase.from("class_subjects").select("id", { count: "exact", head: true }).eq("subject_id", input.id),
-      ctx.supabase
-        .from("teacher_classes")
-        .select("id", { count: "exact", head: true })
-        .eq("school_id", ctx.schoolId)
-        .contains("subjects", [subject.subject_name]),
+      ctx.supabase.from("teacher_assignments").select("id", { count: "exact", head: true }).eq("school_id", ctx.schoolId).eq("subject_id", input.id),
     ]);
     if (links.error || teachers.error) return fail("Could not check where this subject is used. Please try again.");
     if ((teachers.count ?? 0) > 0) {
@@ -256,43 +250,27 @@ export async function setClassSubjects(input: { classId: string; subjectIds: str
   }
 }
 
-// Teacher + subject + class: stored as the subject name on the teacher's class row
+// Teacher + class + subject, linked by ID. The database only allows subjects the class offers.
 export async function assignTeacherSubject(input: { teacherId: string; classId: string; subjectId: string }) {
   try {
     const ctx = await requireSchool();
     if (!ctx) return fail("You are not allowed to do that.");
     if (![input.teacherId, input.classId, input.subjectId].every((id) => UUID.test(id))) return fail("Not found.");
 
-    const [teacher, link, subject] = await Promise.all([
+    const [teacher, link] = await Promise.all([
       ctx.supabase.from("teachers").select("id, status").eq("id", input.teacherId).eq("school_id", ctx.schoolId).maybeSingle(),
       ctx.supabase.from("class_subjects").select("id").eq("class_id", input.classId).eq("subject_id", input.subjectId).maybeSingle(),
-      ctx.supabase.from("subjects").select("subject_name").eq("id", input.subjectId).eq("school_id", ctx.schoolId).maybeSingle(),
     ]);
     if (!teacher.data) return fail("Teacher not found.");
     if (teacher.data.status !== "active") return fail("Only active teachers can be assigned.");
-    if (!subject.data || !link.data) return fail("That class does not offer this subject.");
-    const name = subject.data.subject_name as string;
+    if (!link.data) return fail("That class does not offer this subject.");
 
-    const { data: row, error: rowError } = await ctx.supabase
-      .from("teacher_classes")
-      .select("id, subjects")
-      .eq("teacher_id", input.teacherId)
-      .eq("class_id", input.classId)
-      .maybeSingle();
-    if (rowError) return fail("Could not check the current assignments. Please try again.");
-
-    if (row) {
-      if ((row.subjects as string[]).includes(name)) return fail("That teacher is already assigned to this subject in this class.");
-      const { error } = await ctx.supabase
-        .from("teacher_classes")
-        .update({ subjects: [...(row.subjects as string[]), name] })
-        .eq("id", row.id);
-      if (error) throw error;
-    } else {
-      const { error } = await ctx.supabase
-        .from("teacher_classes")
-        .insert({ teacher_id: input.teacherId, school_id: ctx.schoolId, class_id: input.classId, subjects: [name] });
-      if (error) throw error;
+    const { error } = await ctx.supabase
+      .from("teacher_assignments")
+      .insert({ teacher_id: input.teacherId, school_id: ctx.schoolId, class_id: input.classId, subject_id: input.subjectId });
+    if (error) {
+      if (error.code === "23505") return fail("That teacher is already assigned to this subject in this class.");
+      throw error;
     }
     refresh();
     return { success: true as const };
@@ -308,30 +286,16 @@ export async function unassignTeacherSubject(input: { teacherId: string; classId
     if (!ctx) return fail("You are not allowed to do that.");
     if (![input.teacherId, input.classId, input.subjectId].every((id) => UUID.test(id))) return fail("Not found.");
 
-    const { data: subject } = await ctx.supabase
-      .from("subjects")
-      .select("subject_name")
-      .eq("id", input.subjectId)
-      .eq("school_id", ctx.schoolId)
-      .maybeSingle();
-    if (!subject) return fail("Subject not found.");
-    const name = subject.subject_name as string;
-
-    const { data: row } = await ctx.supabase
-      .from("teacher_classes")
-      .select("id, subjects")
+    const { data, error } = await ctx.supabase
+      .from("teacher_assignments")
+      .delete()
       .eq("teacher_id", input.teacherId)
       .eq("class_id", input.classId)
+      .eq("subject_id", input.subjectId)
       .eq("school_id", ctx.schoolId)
-      .maybeSingle();
-    if (!row || !(row.subjects as string[]).includes(name)) return fail("That assignment was not found.");
-
-    // A class row with no subjects left means nothing, so it is removed
-    const remaining = (row.subjects as string[]).filter((s) => s !== name);
-    const { error } = remaining.length
-      ? await ctx.supabase.from("teacher_classes").update({ subjects: remaining }).eq("id", row.id)
-      : await ctx.supabase.from("teacher_classes").delete().eq("id", row.id);
+      .select("id");
     if (error) throw error;
+    if (!data?.length) return fail("That assignment was not found.");
     refresh();
     return { success: true as const };
   } catch (error) {
