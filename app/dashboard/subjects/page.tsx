@@ -59,7 +59,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
     <Link
       href={`/dashboard/subjects${name === "classes" ? "?view=classes" : ""}`}
       aria-current={view === name ? "page" : undefined}
-      className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${view === name ? "bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:bg-white/70 hover:text-slate-800"}`}
+      className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${view === name ? "bg-white text-[var(--brand)] shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:bg-white/70 hover:text-slate-800"}`}
     >
       {label}
     </Link>
@@ -69,7 +69,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
     <div className="space-y-6 sm:space-y-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Academic setup</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--brand)]">Academic setup</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Subjects & classes</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">Organise what each class learns and keep teaching assignments in one place.</p>
         </div>
@@ -91,7 +91,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
           <form method="get" role="search" className="flex w-full gap-2 sm:max-w-md">
             <div className="relative min-w-0 flex-1">
               <Search size={17} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input name="q" defaultValue={q} aria-label="Search subjects" placeholder="Find a subject..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-50" />
+              <input name="q" defaultValue={q} aria-label="Search subjects" placeholder="Find a subject..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[var(--brand)] focus:bg-white focus:ring-4 focus:ring-[var(--brand-soft)]" />
             </div>
             <button type="submit" className="rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-700">Search</button>
             {q && <Link href="/dashboard/subjects" className="flex items-center rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 hover:bg-slate-50">Clear</Link>}
@@ -101,8 +101,8 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
 
       {view === "subjects" ? (
         subjects.length === 0 ? (
-          <div className="flex flex-col items-center rounded-[26px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Library size={25} /></div>
+          <div className="flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-soft)] text-[var(--brand)]"><Library size={25} /></div>
             <h2 className="mt-4 text-lg font-bold text-slate-900">Start with your subjects</h2>
             <p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">Add each subject once, then choose which classes offer it. You can assign teachers afterwards.</p>
             <div className="mt-5"><AddSubjectButton /></div>
@@ -116,16 +116,16 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
               const teacherCount = teachersBySubject.get(s.id)?.size ?? 0;
               return (
                 <li key={s.id}>
-                  <Link href={`/dashboard/subjects/${s.id}`} className="group block h-full rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.025)] transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-[0_12px_28px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                  <Link href={`/dashboard/subjects/${s.id}`} className="group block h-full rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[var(--brand)] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><BookOpen size={19} /></span>
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--brand-soft)] text-[var(--brand)]"><BookOpen size={19} /></span>
                         <div className="min-w-0">
                           <h2 className="truncate font-bold text-slate-900">{s.subject_name}</h2>
                           <p className="mt-0.5 text-xs text-slate-400">{offered.length} {offered.length === 1 ? "class" : "classes"} offering</p>
                         </div>
                       </div>
-                      <ArrowUpRight size={17} className="shrink-0 text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-500" />
+                      <ArrowUpRight size={17} className="shrink-0 text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--brand)]" />
                     </div>
                     <div className="mt-5 border-t border-slate-100 pt-4">
                       <div className="mb-2 flex items-center justify-between text-xs">
@@ -142,7 +142,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
           </ul>
         )
       ) : classes.length === 0 ? (
-        <div className="rounded-[26px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
           <GraduationCap size={28} className="mx-auto text-slate-400" />
           <h2 className="mt-3 font-bold text-slate-900">No classes created yet</h2>
           <p className="mt-1 text-sm text-slate-500">Add a class and optionally choose a stream such as Science, Arts or Commercial.</p>
@@ -154,7 +154,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
             const ids = subjectsByClass.get(c.id) ?? [];
             const names = ids.map((id) => subjectName.get(id) as string).sort();
             return (
-              <li key={c.id} className="rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.025)] transition hover:border-indigo-200 hover:shadow-md">
+              <li key={c.id} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:border-[var(--brand)] hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-600"><GraduationCap size={20} /></span>
