@@ -73,15 +73,15 @@ export function LogoutButton() {
 
   return (
     <div className="border-t border-slate-200 p-4">
-        <button
+      <button
           type="button"
           onClick={handleLogout}
           disabled={pending}
-          className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-red-100 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50 disabled:opacity-50"
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-red-100 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50 disabled:opacity-50"
         >
           <LogOut size={18} aria-hidden />
           {pending ? "Logging out..." : "Logout"}
-        </button>
+      </button>
     </div>
   );
 }
