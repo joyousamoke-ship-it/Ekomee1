@@ -46,12 +46,12 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
     .sort((a, b) => a.className.localeCompare(b.className, undefined, { numeric: true }));
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 sm:space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       <Link href="/dashboard/teachers" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900">
         <ArrowLeft size={16} aria-hidden /> All teachers
       </Link>
 
-      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:space-y-5 sm:rounded-3xl sm:p-6">
+      <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:space-y-5 sm:p-7">
         <div className="flex items-center gap-3 sm:gap-4">
           <Avatar name={t.full_name} size={56} />
           <div className="min-w-0">
