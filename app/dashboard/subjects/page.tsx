@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookOpen, Library, Search, Users } from "lucide-react";
+import { BookOpen, Library, Search, Users, ArrowUpRight, GraduationCap } from "lucide-react";
 import { createClient } from "@/app/lib/supabase/server";
 import { getSchool } from "@/app/lib/db/schooldata";
 import { Chips } from "@/app/components/portal/ui";
@@ -59,99 +59,116 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
     <Link
       href={`/dashboard/subjects${name === "classes" ? "?view=classes" : ""}`}
       aria-current={view === name ? "page" : undefined}
-      className={`rounded-xl px-4 py-2 text-sm font-medium ${view === name ? "bg-[var(--brand-soft,#eef2ff)] text-[var(--brand,#4338ca)]" : "text-slate-600 hover:bg-slate-100"}`}
+      className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${view === name ? "bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:bg-white/70 hover:text-slate-800"}`}
     >
       {label}
     </Link>
   );
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6 sm:space-y-8">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Subjects</h1>
-          <p className="mt-1 text-sm text-slate-500 sm:text-base">Add subjects once, offer them in classes, and say who teaches them.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-600">Academic setup</p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Subjects & classes</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">Organise what each class learns and keep teaching assignments in one place.</p>
         </div>
         {view === "classes" ? <AddClassButton /> : <AddSubjectButton />}
-      </div>
+      </header>
 
-      <section className="grid grid-cols-3 gap-2 sm:gap-6">
+      <section className="grid grid-cols-3 gap-2.5 sm:gap-4">
         <StatCard title="Subjects" value={subjects.length} icon={Library} />
         <StatCard title="Classes offering subjects" shortTitle="Classes" value={new Set(links.map((l) => l.class_id)).size} icon={BookOpen} />
-        <StatCard title="Teacher-subject assignments" shortTitle="Assignments" value={(teachingRes.data ?? []).length} icon={Users} />
+        <StatCard title="Teacher assignments" shortTitle="Assignments" value={(teachingRes.data ?? []).length} icon={Users} />
       </section>
 
-      <nav aria-label="Subjects views" className="flex gap-2">
-        {tab("subjects", `Subjects (${subjects.length})`)}
-        {tab("classes", `Classes (${classes.length})`)}
-      </nav>
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-4">
+        <nav aria-label="Subjects views" className="inline-flex w-fit gap-1 rounded-2xl bg-slate-100 p-1">
+          {tab("subjects", `Subjects · ${subjects.length}`)}
+          {tab("classes", `Classes · ${classes.length}`)}
+        </nav>
+        {view === "subjects" && subjects.length > 0 && (
+          <form method="get" role="search" className="flex w-full gap-2 sm:max-w-md">
+            <div className="relative min-w-0 flex-1">
+              <Search size={17} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input name="q" defaultValue={q} aria-label="Search subjects" placeholder="Find a subject..." className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-4 focus:ring-indigo-50" />
+            </div>
+            <button type="submit" className="rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-700">Search</button>
+            {q && <Link href="/dashboard/subjects" className="flex items-center rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 hover:bg-slate-50">Clear</Link>}
+          </form>
+        )}
+      </div>
 
       {view === "subjects" ? (
         subjects.length === 0 ? (
-          <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center sm:rounded-3xl sm:py-14">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-soft,#eef2ff)]">
-              <Library size={24} className="text-[var(--brand,#4338ca)]" aria-hidden />
-            </div>
-            <h2 className="mt-3 text-lg font-semibold text-slate-900">No subjects yet</h2>
-            <p className="mt-1 max-w-sm text-sm text-slate-500">Add your first subject, then choose the classes that take it.</p>
+          <div className="flex flex-col items-center rounded-[26px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Library size={25} /></div>
+            <h2 className="mt-4 text-lg font-bold text-slate-900">Start with your subjects</h2>
+            <p className="mt-1 max-w-sm text-sm leading-6 text-slate-500">Add each subject once, then choose which classes offer it. You can assign teachers afterwards.</p>
+            <div className="mt-5"><AddSubjectButton /></div>
           </div>
+        ) : shown.length === 0 ? (
+          <p className="rounded-2xl border border-slate-200 bg-white px-4 py-12 text-center text-sm text-slate-500">No subjects match “{q}”. Try another search.</p>
         ) : (
-          <section className="space-y-3 sm:space-y-4">
-            <form method="get" role="search" className="flex gap-2">
-              <div className="relative min-w-0 flex-1">
-                <Search size={18} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input name="q" defaultValue={q} aria-label="Search subjects" placeholder="Search subjects" className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm outline-none placeholder:text-slate-400 focus:border-[var(--brand,#4338ca)] focus:ring-2 focus:ring-[var(--brand-soft,#c7d2fe)]" />
-              </div>
-              <button type="submit" className="cursor-pointer rounded-xl bg-slate-900 px-5 text-sm font-medium text-white hover:bg-slate-800">Search</button>
-              {q && <Link href="/dashboard/subjects" className="flex items-center rounded-xl border border-slate-300 px-4 text-sm font-medium text-slate-700 hover:bg-slate-50">Clear</Link>}
-            </form>
-
-            {shown.length === 0 ? (
-              <p className="rounded-2xl border border-slate-200 bg-white py-10 text-center text-sm text-slate-500">No subjects match your search.</p>
-            ) : (
-              <ul className="grid gap-2 sm:gap-4 md:grid-cols-2">
-                {shown.map((s) => {
-                  const offered = (classesBySubject.get(s.id) ?? []).sort(natural);
-                  const teacherCount = teachersBySubject.get(s.id)?.size ?? 0;
-                  return (
-                    <li key={s.id}>
-                      <Link href={`/dashboard/subjects/${s.id}`} className="block h-full rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:shadow-md sm:rounded-3xl sm:p-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <h2 className="font-semibold text-slate-900">{s.subject_name}</h2>
-                          <span className="shrink-0 text-xs text-slate-500 sm:text-sm">{teacherCount} {teacherCount === 1 ? "teacher" : "teachers"}</span>
+          <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            {shown.map((s) => {
+              const offered = (classesBySubject.get(s.id) ?? []).sort(natural);
+              const teacherCount = teachersBySubject.get(s.id)?.size ?? 0;
+              return (
+                <li key={s.id}>
+                  <Link href={`/dashboard/subjects/${s.id}`} className="group block h-full rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.025)] transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-[0_12px_28px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><BookOpen size={19} /></span>
+                        <div className="min-w-0">
+                          <h2 className="truncate font-bold text-slate-900">{s.subject_name}</h2>
+                          <p className="mt-0.5 text-xs text-slate-400">{offered.length} {offered.length === 1 ? "class" : "classes"} offering</p>
                         </div>
-                        <div className="mt-2 sm:mt-3">
-                          <Chips items={offered.slice(0, 5)} empty="Not offered in any class yet" />
-                          {offered.length > 5 && <p className="mt-2 text-xs text-slate-500">{`+${offered.length - 5} more classes`}</p>}
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+                      </div>
+                      <ArrowUpRight size={17} className="shrink-0 text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-indigo-500" />
+                    </div>
+                    <div className="mt-5 border-t border-slate-100 pt-4">
+                      <div className="mb-2 flex items-center justify-between text-xs">
+                        <span className="font-medium text-slate-500">Classes</span>
+                        <span className="text-slate-400">{teacherCount} {teacherCount === 1 ? "teacher" : "teachers"}</span>
+                      </div>
+                      <Chips items={offered.slice(0, 4)} empty="Not assigned to a class yet" />
+                      {offered.length > 4 && <p className="mt-2 text-xs text-slate-400">+{offered.length - 4} more</p>}
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         )
       ) : classes.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center sm:rounded-3xl sm:py-14">
-          <h2 className="text-lg font-semibold text-slate-900">No classes yet</h2>
-          <p className="mt-1 max-w-sm text-sm text-slate-500">Add a class, with an optional stream such as Science or Arts.</p>
+        <div className="rounded-[26px] border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+          <GraduationCap size={28} className="mx-auto text-slate-400" />
+          <h2 className="mt-3 font-bold text-slate-900">No classes created yet</h2>
+          <p className="mt-1 text-sm text-slate-500">Add a class and optionally choose a stream such as Science, Arts or Commercial.</p>
+          <div className="mt-5"><AddClassButton /></div>
         </div>
       ) : (
-        <ul className="grid gap-2 sm:gap-4 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {classes.map((c) => {
             const ids = subjectsByClass.get(c.id) ?? [];
             const names = ids.map((id) => subjectName.get(id) as string).sort();
             return (
-              <li key={c.id} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-3xl sm:p-5">
+              <li key={c.id} className="rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-[0_2px_10px_rgba(15,23,42,0.025)] transition hover:border-indigo-200 hover:shadow-md">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="font-semibold text-slate-900">{c.class_name}</h2>
-                    {(c.level || c.stream) && <p className="text-xs text-slate-500">{[c.level, c.stream].filter(Boolean).join(" \u00b7 ")}</p>}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-600"><GraduationCap size={20} /></span>
+                    <div className="min-w-0">
+                      <h2 className="font-bold text-slate-900">{c.class_name}</h2>
+                      {(c.level || c.stream) && <p className="mt-0.5 text-xs text-slate-400">{[c.level, c.stream].filter(Boolean).join(" · ")}</p>}
+                    </div>
                   </div>
                   <ClassSubjectsButton classId={c.id} className={c.class_name} subjects={subjects.map((s) => ({ id: s.id, label: s.subject_name }))} selected={ids} />
                 </div>
-                <div className="mt-2 sm:mt-3"><Chips items={names} empty="No subjects yet" /></div>
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  <p className="mb-2 text-xs font-semibold text-slate-500">{names.length} {names.length === 1 ? "subject" : "subjects"}</p>
+                  <Chips items={names} empty="No subjects added to this class yet" />
+                </div>
               </li>
             );
           })}
