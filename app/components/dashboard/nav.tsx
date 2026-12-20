@@ -56,14 +56,7 @@ export function NavList({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function SchoolCard({
-  schoolName,
-  schoolCode,
-}: {
-  schoolName: string;
-  schoolCode: string;
-  logoUrl?: string | null;
-}) {
+export function LogoutButton() {
   const [pending, setPending] = useState(false);
 
   async function handleLogout() {
@@ -80,11 +73,6 @@ export function SchoolCard({
 
   return (
     <div className="border-t border-slate-200 p-4">
-      <div className="rounded-2xl bg-slate-50/80 p-4">
-        <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-slate-900">{schoolName}</h3>
-          <p className="text-xs text-slate-500">School Code: {schoolCode}</p>
-        </div>
         <button
           type="button"
           onClick={handleLogout}
@@ -94,7 +82,6 @@ export function SchoolCard({
           <LogOut size={18} aria-hidden />
           {pending ? "Logging out..." : "Logout"}
         </button>
-      </div>
     </div>
   );
 }
