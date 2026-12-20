@@ -4,15 +4,7 @@ import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { NavList, LogoutButton } from "./nav";
 
-export default function Menubar({
-  schoolName,
-  schoolCode,
-  logoUrl,
-}: {
-  schoolName: string;
-  schoolCode: string;
-  logoUrl?: string | null;
-}) {
+export default function Menubar({ schoolName }: { schoolName: string; schoolCode: string; logoUrl?: string | null }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
