@@ -36,9 +36,9 @@ export function NavList({ onNavigate }: { onNavigate?: () => void }) {
               href={href}
               onClick={onNavigate}
               aria-current={isActive(href) ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-2xl px-4 py-3 font-medium focus-visible:ring-2 focus-visible:ring-[var(--brand,#4338ca)] ${
+              className={`flex items-center gap-3 rounded-2xl px-4 py-3 font-medium focus-visible:ring-2 focus-visible:ring-[var(--brand)] ${
                 isActive(href)
-                  ? "bg-[var(--brand-soft,#eef2ff)] text-[var(--brand,#4338ca)]"
+                  ? "bg-[var(--brand-soft)] text-[var(--brand)]"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
@@ -83,7 +83,7 @@ export function SchoolCard({
 
   return (
     <div className="border-t border-slate-200 p-4">
-      <div className="rounded-3xl bg-slate-50 p-4">
+      <div className="rounded-2xl bg-slate-50/80 p-4">
         <div className="flex items-center gap-3">
           <SchoolMark name={schoolName} logo={logoUrl} size={48} />
           <div className="min-w-0">
