@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function SchoolMark({
   name,
@@ -11,13 +11,9 @@ export function SchoolMark({
   logo?: string | null;
   size?: number;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
 
-  useEffect(() => {
-    setFailed(false);
-  }, [logo]);
-
-  if (!logo || failed) return null;
+  if (!logo || failedLogo === logo) return null;
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -26,7 +22,7 @@ export function SchoolMark({
       alt={`${name} logo`}
       width={size}
       height={size}
-      onError={() => setFailed(true)}
+      onError={() => setFailedLogo(logo)}
       style={{ width: size, height: size }}
       className="shrink-0 rounded-xl bg-white object-contain"
     />
