@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { NavList, SchoolCard } from "./nav";
+import { NavList, LogoutButton } from "./nav";
 
 export default function Menubar({
   schoolName,
@@ -45,7 +45,8 @@ export default function Menubar({
           open ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
-        <div className="flex justify-end px-5 pt-5 pb-3">
+        <div className="flex items-start justify-between border-b border-slate-100 px-5 py-5">
+          <h2 className="min-w-0 truncate pr-3 text-base font-semibold text-slate-900">{schoolName}</h2>
           <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
             <X size={22} />
           </button>
@@ -55,7 +56,7 @@ export default function Menubar({
           <NavList onNavigate={() => setOpen(false)} />
         </nav>
 
-        <SchoolCard schoolName={schoolName} schoolCode={schoolCode} logoUrl={logoUrl} />
+        <LogoutButton />
 
         <div className="border-t border-slate-100 px-6 py-4 text-center text-xs text-slate-400">
           powered by <span className="font-semibold text-slate-500">Ekomee</span>
