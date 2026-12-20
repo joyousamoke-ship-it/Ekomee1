@@ -109,7 +109,7 @@ export default async function TeacherProfilePage({ params }: { params: Promise<{
             <dl className="grid gap-4 sm:grid-cols-3">
               <Detail label="Employment date" value={formatDate(t.employment_date)} />
               <Detail label="Qualification" value={t.qualification} />
-              <Detail label="Added to Eduvora" value={fmtDate(t.created_at)} />
+              <Detail label="Added to Ekomee" value={fmtDate(t.created_at)} />
             </dl>
           </Card>
         </div>
