@@ -1,14 +1,6 @@
 import { NavList, LogoutButton } from "./nav";
 
-export default function Sidebar({
-  schoolName,
-  schoolCode,
-  logoUrl,
-}: {
-  schoolName: string;
-  schoolCode: string;
-  logoUrl?: string | null;
-}) {
+export default function Sidebar({ schoolName }: { schoolName: string; schoolCode: string; logoUrl?: string | null }) {
   return (
     <aside className="hidden lg:flex sticky top-0 z-30 h-screen w-72 flex-col border-r border-slate-200 bg-white">
       <div className="border-b border-slate-100 px-6 py-6">
