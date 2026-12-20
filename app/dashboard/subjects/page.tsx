@@ -4,6 +4,7 @@ import { BookOpen, Library, Search, Users } from "lucide-react";
 import { createClient } from "@/app/lib/supabase/server";
 import { getSchool } from "@/app/lib/db/schooldata";
 import { Chips } from "@/app/components/portal/ui";
+import { StatCard } from "@/app/components/dashboard/stat-card";
 import { AddClassButton, AddSubjectButton } from "@/app/components/dashboard/subject/add-buttons";
 import { ClassSubjectsButton } from "@/app/components/dashboard/subject/checklist-dialogs";
 
@@ -26,7 +27,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
     supabase.from("subjects").select("id, subject_name").eq("school_id", school.id),
     supabase.from("classes").select("id, class_name, level, stream").eq("school_id", school.id),
     supabase.from("class_subjects").select("class_id, subject_id"),
-    supabase.from("teacher_classes").select("teacher_id, subjects").eq("school_id", school.id),
+    supabase.from("teacher_assignments").select("teacher_id, subject_id").eq("school_id", school.id),
   ]);
   if (subjectsRes.error || classesRes.error || linksRes.error || teachingRes.error) {
     throw new Error("Could not load subjects.");
@@ -49,19 +50,9 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
   }
 
   const teachersBySubject = new Map<string, Set<string>>();
-  let assignments = 0;
   for (const row of teachingRes.data ?? []) {
-    for (const name of row.subjects as string[]) {
-      assignments += 1;
-      teachersBySubject.set(name, (teachersBySubject.get(name) ?? new Set()).add(row.teacher_id as string));
-    }
+    teachersBySubject.set(row.subject_id, (teachersBySubject.get(row.subject_id) ?? new Set()).add(row.teacher_id as string));
   }
-
-  const cards = [
-    { title: "Subjects", value: subjects.length, icon: Library },
-    { title: "Classes offering subjects", value: new Set(links.map((l) => l.class_id)).size, icon: BookOpen },
-    { title: "Teacher-subject assignments", value: assignments, icon: Users },
-  ];
 
   const shown = q ? subjects.filter((s) => s.subject_name.toLowerCase().includes(q.toLowerCase())) : subjects;
   const tab = (name: "subjects" | "classes", label: string) => (
@@ -75,25 +66,19 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
   );
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Subjects</h1>
-          <p className="mt-1 text-slate-500">Add subjects once, offer them in classes, and say who teaches them.</p>
+          <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Subjects</h1>
+          <p className="mt-1 text-sm text-slate-500 sm:text-base">Add subjects once, offer them in classes, and say who teaches them.</p>
         </div>
         {view === "classes" ? <AddClassButton /> : <AddSubjectButton />}
       </div>
 
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
-        {cards.map(({ title, value, icon: Icon }) => (
-          <div key={title} className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--brand-soft,#eef2ff)]">
-              <Icon size={20} className="text-[var(--brand,#4338ca)]" aria-hidden />
-            </div>
-            <h2 className="mt-3 text-sm text-slate-500">{title}</h2>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
-          </div>
-        ))}
+      <section className="grid grid-cols-3 gap-2 sm:gap-6">
+        <StatCard title="Subjects" value={subjects.length} icon={Library} />
+        <StatCard title="Classes offering subjects" shortTitle="Classes" value={new Set(links.map((l) => l.class_id)).size} icon={BookOpen} />
+        <StatCard title="Teacher-subject assignments" shortTitle="Assignments" value={(teachingRes.data ?? []).length} icon={Users} />
       </section>
 
       <nav aria-label="Subjects views" className="flex gap-2">
@@ -103,15 +88,15 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
 
       {view === "subjects" ? (
         subjects.length === 0 ? (
-          <div className="flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-soft,#eef2ff)]">
-              <Library size={26} className="text-[var(--brand,#4338ca)]" aria-hidden />
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center sm:rounded-3xl sm:py-14">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-soft,#eef2ff)]">
+              <Library size={24} className="text-[var(--brand,#4338ca)]" aria-hidden />
             </div>
-            <h2 className="mt-4 text-lg font-semibold text-slate-900">No subjects yet</h2>
+            <h2 className="mt-3 text-lg font-semibold text-slate-900">No subjects yet</h2>
             <p className="mt-1 max-w-sm text-sm text-slate-500">Add your first subject, then choose the classes that take it.</p>
           </div>
         ) : (
-          <section className="space-y-4">
+          <section className="space-y-3 sm:space-y-4">
             <form method="get" role="search" className="flex gap-2">
               <div className="relative min-w-0 flex-1">
                 <Search size={18} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -122,20 +107,20 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
             </form>
 
             {shown.length === 0 ? (
-              <p className="rounded-3xl border border-slate-200 bg-white py-12 text-center text-sm text-slate-500">No subjects match your search.</p>
+              <p className="rounded-2xl border border-slate-200 bg-white py-10 text-center text-sm text-slate-500">No subjects match your search.</p>
             ) : (
-              <ul className="grid gap-4 md:grid-cols-2">
+              <ul className="grid gap-2 sm:gap-4 md:grid-cols-2">
                 {shown.map((s) => {
                   const offered = (classesBySubject.get(s.id) ?? []).sort(natural);
-                  const teacherCount = teachersBySubject.get(s.subject_name)?.size ?? 0;
+                  const teacherCount = teachersBySubject.get(s.id)?.size ?? 0;
                   return (
                     <li key={s.id}>
-                      <Link href={`/dashboard/subjects/${s.id}`} className="block h-full rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+                      <Link href={`/dashboard/subjects/${s.id}`} className="block h-full rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:shadow-md sm:rounded-3xl sm:p-5">
                         <div className="flex items-start justify-between gap-3">
                           <h2 className="font-semibold text-slate-900">{s.subject_name}</h2>
-                          <span className="shrink-0 text-sm text-slate-500">{teacherCount} {teacherCount === 1 ? "teacher" : "teachers"}</span>
+                          <span className="shrink-0 text-xs text-slate-500 sm:text-sm">{teacherCount} {teacherCount === 1 ? "teacher" : "teachers"}</span>
                         </div>
-                        <div className="mt-3">
+                        <div className="mt-2 sm:mt-3">
                           <Chips items={offered.slice(0, 5)} empty="Not offered in any class yet" />
                           {offered.length > 5 && <p className="mt-2 text-xs text-slate-500">{`+${offered.length - 5} more classes`}</p>}
                         </div>
@@ -148,17 +133,17 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
           </section>
         )
       ) : classes.length === 0 ? (
-        <div className="flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center sm:rounded-3xl sm:py-14">
           <h2 className="text-lg font-semibold text-slate-900">No classes yet</h2>
           <p className="mt-1 max-w-sm text-sm text-slate-500">Add a class, with an optional stream such as Science or Arts.</p>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-2 sm:gap-4 md:grid-cols-2">
           {classes.map((c) => {
             const ids = subjectsByClass.get(c.id) ?? [];
             const names = ids.map((id) => subjectName.get(id) as string).sort();
             return (
-              <li key={c.id} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+              <li key={c.id} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-3xl sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="font-semibold text-slate-900">{c.class_name}</h2>
@@ -166,7 +151,7 @@ export default async function SubjectsPage({ searchParams }: { searchParams: Pro
                   </div>
                   <ClassSubjectsButton classId={c.id} className={c.class_name} subjects={subjects.map((s) => ({ id: s.id, label: s.subject_name }))} selected={ids} />
                 </div>
-                <div className="mt-3"><Chips items={names} empty="No subjects yet" /></div>
+                <div className="mt-2 sm:mt-3"><Chips items={names} empty="No subjects yet" /></div>
               </li>
             );
           })}
