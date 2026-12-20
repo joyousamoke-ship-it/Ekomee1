@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { NavList, LogoutButton } from "./nav";
+import { SchoolMark } from "./schoolmark";
 
-export default function Menubar({ schoolName }: { schoolName: string; schoolCode: string; logoUrl?: string | null }) {
+export default function Menubar({ schoolName, logoUrl }: { schoolName: string; schoolCode: string; logoUrl?: string | null }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -37,8 +38,11 @@ export default function Menubar({ schoolName }: { schoolName: string; schoolCode
           open ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
       >
-        <div className="flex items-start justify-between border-b border-slate-100 px-5 py-5">
-          <h2 className="min-w-0 truncate pr-3 text-base font-semibold text-slate-900">{schoolName}</h2>
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <SchoolMark name={schoolName} logo={logoUrl} size={40} />
+            <h2 className="min-w-0 truncate text-base font-semibold text-slate-900">{schoolName}</h2>
+          </div>
           <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
             <X size={22} />
           </button>
