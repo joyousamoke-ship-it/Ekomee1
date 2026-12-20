@@ -109,7 +109,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
       </section>
 
       {(total.count ?? 0) === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center sm:rounded-3xl sm:py-14">
+        <div className="flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center sm:rounded-3xl sm:py-14">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--brand-soft,#eef2ff)]">
             <Users size={24} className="text-[var(--brand,#4338ca)]" aria-hidden />
           </div>
@@ -117,7 +117,7 @@ export default async function TeachersPage({ searchParams }: { searchParams: Pro
           <p className="mt-1 max-w-sm text-sm text-slate-500">Add your first teacher and assign the classes and subjects they teach.</p>
         </div>
       ) : (
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:rounded-3xl sm:p-6">
+        <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-6">
           <TeacherFilters classes={classes} initial={{ q, class: className, status }} />
 
           {teachers.length === 0 ? (
